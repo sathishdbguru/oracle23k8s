@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  oracle-db:
+    image: gvenzl/oracle-free:23
+    container_name: oracledb-free
+    environment:
+      # Password for SYS user (administrator)
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      # Username and password for an application user (optional)
+      # APP_USER: user
+      # APP_USER_PASSWORD: your_password_here
+      
+      # Database name (optional, default: FREEPDB1)
+      ORACLE_DATABASE: orabd
+    ports:
+      - "1521:1521"  # Port for database connections
+    volumes:
+      # Data persistence
+      - oracle_datadev:/opt/oracle/oradata
+      - ./init_params.sql:/docker-entrypoint-initdb.d/init_params.sql # Initialize with these parameters
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 4G
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      start_period: 30s
+      interval: 10s
+      timeout: 10s
+      retries: 3
+
+
+
+volumes:
+  oracle_datadev:
